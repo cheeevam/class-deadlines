@@ -77,6 +77,27 @@ $$;
 -- Internal helper: not callable by clients.
 revoke all on function public.check_class_passcode(text) from public, anon, authenticated;
 
+-- Map free-text subjects containing a known subject code to just that code,
+-- e.g. 'ETC15 - Intro to AI' -> 'ETC15'. Unknown subjects are kept (trimmed).
+create or replace function public.normalize_subject(p_subject text)
+returns text
+language plpgsql
+immutable
+set search_path = public
+as $$
+declare
+  code text;
+begin
+  foreach code in array array['ESC131', 'ESC132', 'ESC133', 'ESC134', 'ESC135', 'HSCC16', 'HSCC18', 'ETC15', 'PLC14', 'CYE12', 'MAE11', 'AEC17']
+  loop
+    if coalesce(p_subject, '') ~* ('\m' || code || '\M') then
+      return code;
+    end if;
+  end loop;
+  return trim(coalesce(p_subject, ''));
+end;
+$$;
+
 create or replace function public.add_deadline(
   p_passcode text,
   p_title text,
@@ -98,10 +119,14 @@ begin
     raise exception 'Invalid class passcode';
   end if;
 
+  if coalesce(trim(p_added_by), '') = '' then
+    raise exception 'Your name is required';
+  end if;
+
   insert into public.deadlines (title, subject, type, due_at, notes, added_by)
   values (
     trim(p_title),
-    trim(p_subject),
+    public.normalize_subject(p_subject),
     p_type,
     p_due_at,
     coalesce(p_notes, ''),
@@ -135,9 +160,13 @@ begin
     raise exception 'Invalid class passcode';
   end if;
 
+  if coalesce(trim(p_added_by), '') = '' then
+    raise exception 'Your name is required';
+  end if;
+
   update public.deadlines
   set title = trim(p_title),
-      subject = trim(p_subject),
+      subject = public.normalize_subject(p_subject),
       type = p_type,
       due_at = p_due_at,
       notes = coalesce(p_notes, ''),
@@ -197,3 +226,11 @@ $$;
 
 -- To change the passcode later, run (with your new passcode):
 --   update public.app_settings set class_passcode = 'new-passcode' where id = true;
+
+-- ---------------------------------------------------------------------------
+-- One-time cleanup: re-classify existing deadlines to their subject code.
+-- Safe to run repeatedly (idempotent): rows already equal to the code are skipped.
+-- ---------------------------------------------------------------------------
+update public.deadlines
+set subject = public.normalize_subject(subject)
+where subject is distinct from public.normalize_subject(subject);

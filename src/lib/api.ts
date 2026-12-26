@@ -1,6 +1,7 @@
 import type { Deadline, DeadlineInput } from '../types'
 import { supabase } from './supabase'
 import { demoAdd, demoDelete, demoUpdate, loadDemo } from './demo'
+import { normalizeSubject } from './subjects'
 
 export class InvalidPasscodeError extends Error {
   constructor() {
@@ -13,7 +14,7 @@ function normalize(row: Record<string, unknown>): Deadline {
   return {
     id: String(row.id),
     title: String(row.title ?? ''),
-    subject: String(row.subject ?? ''),
+    subject: normalizeSubject(String(row.subject ?? '')),
     type: (row.type as Deadline['type']) ?? 'other',
     due_at: String(row.due_at),
     notes: String(row.notes ?? ''),

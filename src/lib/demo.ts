@@ -1,6 +1,7 @@
 import type { Deadline, DeadlineInput } from '../types'
 import { demoStore } from './storage'
 import { addDays } from './dates'
+import { normalizeSubject } from './subjects'
 
 export const DEMO_PASSCODE = 'class2026'
 
@@ -16,7 +17,7 @@ function sampleDeadlines(): Deadline[] {
     {
       id: 'demo-1',
       title: 'Chapter 5 worksheet — Quadratic Equations',
-      subject: 'Mathematics',
+      subject: 'MAE11',
       type: 'assignment',
       due_at: at(0, 23, 59),
       notes: 'Exercises 5.2 and 5.3 in the notebook.',
@@ -26,7 +27,7 @@ function sampleDeadlines(): Deadline[] {
     {
       id: 'demo-2',
       title: 'Unit Test: Light — Reflection & Refraction',
-      subject: 'Physics',
+      subject: 'ETC15',
       type: 'test',
       due_at: at(1, 9, 0),
       notes: 'Bring a ruler and pencil. Syllabus: ray diagrams and lens formula.',
@@ -36,7 +37,7 @@ function sampleDeadlines(): Deadline[] {
     {
       id: 'demo-3',
       title: 'Science project model submission',
-      subject: 'Science',
+      subject: 'CYE12',
       type: 'project',
       due_at: at(4, 15, 30),
       notes: 'Groups of 3. Reference: https://www.khanacademy.org/science',
@@ -46,7 +47,7 @@ function sampleDeadlines(): Deadline[] {
     {
       id: 'demo-4',
       title: 'Return signed consent form for field trip',
-      subject: 'General',
+      subject: 'PLC14',
       type: 'other',
       due_at: at(8, 8, 30),
       notes: 'Hand it to the class teacher.',
@@ -62,7 +63,7 @@ function isDeadlineArray(v: unknown): v is Deadline[] {
 
 export function loadDemo(): Deadline[] {
   const stored = demoStore.get()
-  if (isDeadlineArray(stored)) return stored
+  if (isDeadlineArray(stored)) return stored.map((d) => ({ ...d, subject: normalizeSubject(d.subject) }))
   const seeded = sampleDeadlines()
   demoStore.set(seeded)
   return seeded

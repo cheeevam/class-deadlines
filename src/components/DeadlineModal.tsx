@@ -4,6 +4,7 @@ import type { Deadline, DeadlineInput, DeadlineType } from '../types'
 import { DEADLINE_TYPES, TYPE_LABELS } from '../types'
 import { combineDateTime, toDateInput, toTimeInput } from '../lib/dates'
 import { TYPE_DOT } from './ui'
+import { SUBJECTS, isKnownSubject, normalizeSubject } from '../lib/subjects'
 import Modal from './Modal'
 
 interface Props {
@@ -21,7 +22,7 @@ const inputCls =
 export default function DeadlineModal({ editing, needsPasscode, defaultName, onClose, onSubmit }: Props) {
   const initialDue = editing ? new Date(editing.due_at) : null
   const [title, setTitle] = useState(editing?.title ?? '')
-  const [subject, setSubject] = useState(editing?.subject ?? '')
+  const [subject, setSubject] = useState(editing ? normalizeSubject(editing.subject) : '')
   const [type, setType] = useState<DeadlineType>(editing?.type ?? 'assignment')
   const [date, setDate] = useState(initialDue ? toDateInput(initialDue) : toDateInput(new Date()))
   const [time, setTime] = useState(initialDue ? toTimeInput(initialDue) : '')
@@ -37,7 +38,8 @@ export default function DeadlineModal({ editing, needsPasscode, defaultName, onC
     setError('')
     setPasscodeError('')
     if (!title.trim()) return setError('Please enter a title.')
-    if (!subject.trim()) return setError('Please enter a subject.')
+    if (!subject.trim()) return setError('Please select a subject.')
+    if (!name.trim()) return setError('Please enter your name.')
     if (!date) return setError('Please pick a due date.')
     if (needsPasscode && !passcode.trim()) return setPasscodeError('Enter the class passcode to save.')
 
@@ -89,7 +91,7 @@ export default function DeadlineModal({ editing, needsPasscode, defaultName, onC
         </div>
       }
     >
-      <form id="deadline-form" onSubmit={handleSubmit} className="min-w-0 space-y-4">
+      <form id="deadline-form" onSubmit={handleSubmit} noValidate className="min-w-0 space-y-4">
         <div>
           <label htmlFor="dl-title" className="mb-1 block text-sm font-semibold text-slate-700">
             Title
@@ -108,15 +110,27 @@ export default function DeadlineModal({ editing, needsPasscode, defaultName, onC
           <label htmlFor="dl-subject" className="mb-1 block text-sm font-semibold text-slate-700">
             Subject
           </label>
-          <input
+          <select
             id="dl-subject"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            placeholder="e.g. Mathematics"
-            autoComplete="off"
-            className={inputCls}
-            maxLength={80}
-          />
+            required
+            className={inputCls + ' appearance-none bg-[length:1rem] bg-[right_0.75rem_center] bg-no-repeat pr-10 ' + (subject ? '' : 'text-slate-400')}
+            style={{
+              backgroundImage:
+                "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
+            }}
+          >
+            <option value="" disabled>
+              Select a subject
+            </option>
+            {subject && !isKnownSubject(subject) && <option value={subject}>{subject}</option>}
+            {SUBJECTS.map((s) => (
+              <option key={s} value={s} className="text-slate-900">
+                {s}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div>
@@ -179,13 +193,15 @@ export default function DeadlineModal({ editing, needsPasscode, defaultName, onC
 
         <div>
           <label htmlFor="dl-name" className="mb-1 block text-sm font-semibold text-slate-700">
-            Your name <span className="font-normal text-slate-400">(optional)</span>
+            Your name
           </label>
           <input
             id="dl-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Shown as “Added by …”"
+            required
+            autoComplete="name"
             className={inputCls}
             maxLength={60}
           />
