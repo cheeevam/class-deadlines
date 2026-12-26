@@ -17,7 +17,7 @@ interface Props {
 }
 
 const inputCls =
-  'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100'
+  'block w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base outline-none placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 sm:text-sm'
 
 export default function DeadlineModal({ editing, subjects, needsPasscode, defaultName, onClose, onSubmit }: Props) {
   const initialDue = editing ? new Date(editing.due_at) : null
@@ -73,8 +73,31 @@ export default function DeadlineModal({ editing, subjects, needsPasscode, defaul
   }
 
   return (
-    <Modal title={editing ? 'Edit deadline' : 'Add deadline'} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <Modal
+      title={editing ? 'Edit deadline' : 'Add deadline'}
+      onClose={onClose}
+      footer={
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            form="deadline-form"
+            disabled={saving}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+          >
+            {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+            {editing ? 'Save changes' : 'Add deadline'}
+          </button>
+        </div>
+      }
+    >
+      <form id="deadline-form" onSubmit={handleSubmit} className="min-w-0 space-y-4">
         <div>
           <label htmlFor="dl-title" className="mb-1 block text-sm font-semibold text-slate-700">
             Title
@@ -85,7 +108,6 @@ export default function DeadlineModal({ editing, subjects, needsPasscode, defaul
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Chapter 5 worksheet"
             className={inputCls}
-            autoFocus
             maxLength={200}
           />
         </div>
@@ -137,14 +159,14 @@ export default function DeadlineModal({ editing, subjects, needsPasscode, defaul
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
+        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="min-w-0">
             <label htmlFor="dl-date" className="mb-1 block text-sm font-semibold text-slate-700">
               Due date
             </label>
             <input id="dl-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />
           </div>
-          <div>
+          <div className="min-w-0">
             <label htmlFor="dl-time" className="mb-1 block text-sm font-semibold text-slate-700">
               Time <span className="font-normal text-slate-400">(optional)</span>
             </label>
@@ -205,23 +227,6 @@ export default function DeadlineModal({ editing, subjects, needsPasscode, defaul
 
         {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700">{error}</p>}
 
-        <div className="flex gap-2 pt-1">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
-          >
-            {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-            {editing ? 'Save changes' : 'Add deadline'}
-          </button>
-        </div>
       </form>
     </Modal>
   )

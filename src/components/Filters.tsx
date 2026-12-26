@@ -35,7 +35,7 @@ export default function Filters(p: Props) {
           onChange={(e) => p.onSearch(e.target.value)}
           placeholder="Search title, subject or notes…"
           aria-label="Search deadlines"
-          className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-9 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+          className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-9 text-base shadow-sm sm:text-sm outline-none placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
         />
         {p.search && (
           <button

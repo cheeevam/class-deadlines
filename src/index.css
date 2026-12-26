@@ -6,11 +6,48 @@
 
 html {
   -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
   padding-bottom: env(safe-area-inset-bottom);
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+/* Prevent iOS Safari/WebKit from auto-zooming when a field is focused.
+   Any form control below 16px triggers the zoom, so force 16px on phones. */
+@media (max-width: 639px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* Native iOS date/time inputs have an intrinsic width that can overflow narrow screens. */
+input[type='date'],
+input[type='time'],
+input[type='datetime-local'] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type='date']::-webkit-date-and-time-value,
+input[type='time']::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.5em;
+}
+
+.modal-scroll {
+  -webkit-overflow-scrolling: touch;
 }
 
 .no-scrollbar::-webkit-scrollbar {

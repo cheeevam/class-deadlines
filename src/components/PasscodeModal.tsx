@@ -64,7 +64,7 @@ export default function PasscodeModal({
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
               autoComplete="off"
-              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-base outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 sm:text-sm"
             />
             {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
             <div className="flex gap-2 pt-1">
@@ -94,8 +94,7 @@ export default function PasscodeModal({
             placeholder="Class passcode"
             aria-label="Class passcode"
             autoComplete="off"
-            autoFocus
-            className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-base outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 sm:text-sm"
           />
           {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
           <div className="flex gap-2">
