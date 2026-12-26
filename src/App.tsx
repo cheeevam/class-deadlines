@@ -380,7 +380,6 @@ export default function App() {
       {formOpen && (
         <DeadlineModal
           editing={editing}
-          subjects={subjects}
           needsPasscode={!unlocked}
           defaultName={nameStore.get()}
           onClose={() => {

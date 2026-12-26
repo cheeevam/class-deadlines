@@ -14,25 +14,6 @@ export const TYPE_DOT: Record<DeadlineType, string> = {
   other: 'bg-amber-500',
 }
 
-export const COMMON_SUBJECTS = [
-  'Mathematics',
-  'Physics',
-  'Chemistry',
-  'Biology',
-  'Science',
-  'English',
-  'History',
-  'Geography',
-  'Civics',
-  'Economics',
-  'Computer Science',
-  'Hindi',
-  'Kannada',
-  'Sanskrit',
-  'French',
-  'General',
-]
-
 const URL_RE = /(https?:\/\/[^\s<>"']+)/g
 
 /** Render text with URLs turned into safe clickable links. */

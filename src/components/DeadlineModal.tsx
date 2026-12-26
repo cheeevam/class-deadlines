@@ -1,14 +1,13 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { KeyRound, Loader2 } from 'lucide-react'
 import type { Deadline, DeadlineInput, DeadlineType } from '../types'
 import { DEADLINE_TYPES, TYPE_LABELS } from '../types'
 import { combineDateTime, toDateInput, toTimeInput } from '../lib/dates'
-import { COMMON_SUBJECTS, TYPE_DOT } from './ui'
+import { TYPE_DOT } from './ui'
 import Modal from './Modal'
 
 interface Props {
   editing: Deadline | null
-  subjects: string[]
   needsPasscode: boolean
   defaultName: string
   onClose: () => void
@@ -19,7 +18,7 @@ interface Props {
 const inputCls =
   'block w-full min-w-0 max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base outline-none placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 sm:text-sm'
 
-export default function DeadlineModal({ editing, subjects, needsPasscode, defaultName, onClose, onSubmit }: Props) {
+export default function DeadlineModal({ editing, needsPasscode, defaultName, onClose, onSubmit }: Props) {
   const initialDue = editing ? new Date(editing.due_at) : null
   const [title, setTitle] = useState(editing?.title ?? '')
   const [subject, setSubject] = useState(editing?.subject ?? '')
@@ -32,13 +31,6 @@ export default function DeadlineModal({ editing, subjects, needsPasscode, defaul
   const [error, setError] = useState('')
   const [passcodeError, setPasscodeError] = useState('')
   const [saving, setSaving] = useState(false)
-
-  const suggestions = useMemo(() => {
-    const set = new Set<string>()
-    for (const s of subjects) if (s.trim()) set.add(s.trim())
-    for (const s of COMMON_SUBJECTS) set.add(s)
-    return [...set]
-  }, [subjects])
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -121,15 +113,10 @@ export default function DeadlineModal({ editing, subjects, needsPasscode, defaul
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder="e.g. Mathematics"
-            list="subject-suggestions"
+            autoComplete="off"
             className={inputCls}
             maxLength={80}
           />
-          <datalist id="subject-suggestions">
-            {suggestions.map((s) => (
-              <option key={s} value={s} />
-            ))}
-          </datalist>
         </div>
 
         <div>
