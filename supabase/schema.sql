@@ -35,7 +35,7 @@ create table if not exists public.app_settings (
 
 -- >>> CHANGE 'class2026' HERE <<<
 insert into public.app_settings (id, class_passcode)
-values (true, 'class2026')
+values (true, 'ECESecX2026')
 on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------------
